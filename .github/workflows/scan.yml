@@ -1,10 +1,10 @@
 name: scan
 
 on:
-  # Scheduled runs are disabled to avoid Pangram billing. Re-enable by
-  # uncommenting the schedule block below.
-  # schedule:
-  #   - cron: '17 9 * * *'
+  # Daily. Only new or changed pages are sent to Pangram, and --max-words
+  # caps the spend per run.
+  schedule:
+    - cron: '17 9 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -13,7 +13,7 @@ on:
         default: false
       max-words:
         description: Word-count safety cap for this run
-        default: '20000'
+        default: '5000'
 
 permissions:
   contents: write
@@ -34,7 +34,7 @@ jobs:
       - name: Scan changed pages
         env:
           PANGRAM_API_KEY: ${{ secrets.PANGRAM_API_KEY }}
-        run: node bin/slop-detector.js scan --max-words ${{ inputs.max-words || 20000 }} ${{ inputs.force && '--force' || '' }}
+        run: node bin/slop-detector.js scan --max-words ${{ inputs.max-words || 5000 }} ${{ inputs.force && '--force' || '' }}
 
       - name: Commit results
         run: |
