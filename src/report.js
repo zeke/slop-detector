@@ -10,6 +10,8 @@ export function buildRecord (page, result, { model, checkedAt = new Date().toISO
     wordCount: page.wordCount,
     textHash: page.textHash,
     model,
+    // The model Pangram actually ran. The `default` selector moves between releases.
+    version: result ? result.version ?? null : null,
     checkedAt,
     stage,
     error,
@@ -49,7 +51,7 @@ export function toPageMarkdown (record) {
 
   lines.push(`**${record.headline}** — ${pct(record.fractionAi)} AI, ${pct(record.fractionAiAssisted)} AI-assisted, ${pct(record.fractionHuman)} human.`)
   lines.push('')
-  lines.push(`Checked ${record.checkedAt} with Pangram (model \`${record.model}\`) against ${record.wordCount} words of prose.`)
+  lines.push(`Checked ${record.checkedAt} with Pangram (model \`${record.model}\`${record.version ? `, version ${record.version}` : ''}) against ${record.wordCount} words of prose.`)
   lines.push('')
 
   if (!record.windows.length) {

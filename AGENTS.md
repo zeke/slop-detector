@@ -25,7 +25,7 @@ and why.
 - `src/pangram.js` — thin client for the Pangram REST API (single `predict()`, bulk job flow, plagiarism check)
 - `src/report.js` — turns Pangram results into per-page records, per-page markdown, and the site table
 - `src/results.js` — reads/writes `results/`, builds `latest.json`, owns the public `dataUrl()` link format
-- `.github/workflows/scan.yml` — incremental scan that commits changed results; the daily cron is commented out, so it only runs on manual dispatch
+- `.github/workflows/scan.yml` — incremental scan that commits changed results; runs daily at 09:17 UTC and on manual dispatch
 
 ## Results layout
 
@@ -57,7 +57,7 @@ are not worth Pangram credits. `/404/index` is excluded explicitly.
 `scan` extracts every top-level page (free), sha256-hashes the extracted prose,
 and only sends pages to Pangram when the hash differs from the saved
 `textHash`, the saved model differs, or the previous check failed. `--force`
-rescans everything. `--max-words N` (default 20,000) aborts the run rather than
+rescans everything. `--max-words N` (default 5,000, about $2) aborts the run rather than
 spending on an unexpectedly large diff, e.g. after a layout change.
 
 The website renders its slop indicator inside `.page__content`, which would
@@ -90,10 +90,13 @@ If the site's markup changes (e.g. renamed classes), update the selectors in
   `GET /bulk/{bulk_id}/results`
 - `scan` uses the bulk flow (one job per run) since it's much
   faster than one task per page; `check` uses the single-task flow
-- Model is hardcoded to `default` (Pangram 3) in `bin/slop-detector.js`. Pangram 3
-  bills $0.05 per 1,000 words; Pangram 4 bills $0.05 per 100 words, 10x the cost
-  for no benefit on this content. Call `GET /models` if that ever needs to change
-  (availability varies by account entitlement)
+- Model is hardcoded to `default` in `bin/slop-detector.js`. That selector
+  follows Pangram's current release. It was Pangram 3 in August 2026 and
+  Pangram 4.2 by December 2026; Pangram 3 is no longer offered. 4.2 bills $0.05 per 100 words, 20% less through the
+  bulk API, so a typical 600-word post costs about $0.25. Each result's
+  `version` field records what actually ran; results from before December 2026
+  have no `version` and were most likely Pangram 3. `GET /models` lists the
+  selectors this key can use (`default`, `pangram-4`, `pangram-4.1`, `pangram-4.2`)
 - A `402 Payment Required` response means the Pangram account is out of
   credits, not a bug in this code
 - Full API docs: https://docs.pangram.com
@@ -103,7 +106,13 @@ If the site's markup changes (e.g. renamed classes), update the selectors in
 - `SITE_URL` defaults to `https://zeke.sikelianos.com` but can point at a
   staging deploy for testing.
 - Results are committed to the repo as a historical record. A full-site rescan
-  (~82k words across ~51 pages) costs about $5-6, so avoid `--force`.
+  (~83k words across ~53 pages) costs about $35 at Pangram 4.2 bulk rates, so
+  avoid `--force`.
+- Anything on the site that renders slop data (totals, tables, indicators) must
+  be marked `.slop-indicator` or `[data-slop-ignore]`. Otherwise every new result
+  changes that page's hash and the next scan pays to recheck it.
+- GitHub disables scheduled workflows in repos with no commits for 60 days. If
+  the site goes quiet for that long, re-enable with `gh workflow enable scan.yml`.
 - The website at zeke.sikelianos.com reads `results/latest.json` on a schedule
   and commits it as `data/slop.json`, which triggers a deploy. Changing the shape
   of `latest.json` breaks that sync; see `script/sync-slop` in the website repo.

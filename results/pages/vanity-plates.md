@@ -4,7 +4,7 @@ https://zeke.sikelianos.com/vanity-plates
 
 **Human Written** — 0% AI, 0% AI-assisted, 100% human.
 
-Checked 2026-12-29T01:14:30.231Z with Pangram (model `default`) against 590 words of prose.
+Checked 2026-12-29T01:14:30.231Z with Pangram (model `default`, version 4.2) against 590 words of prose.
 
 ## Passages
 

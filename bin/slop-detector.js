@@ -11,13 +11,14 @@ import { buildLatest, prunePageResults, readPageResults, sortByAi, writeLatest, 
 
 const SITE_URL = process.env.SITE_URL || 'https://zeke.sikelianos.com'
 
-// Pangram 3 ("default") bills $0.05 per 1,000 words. Pangram 4 bills $0.05 per
-// 100 words for no benefit on this content, so everything here uses Pangram 3.
+// "default" is whatever Pangram currently serves (Pangram 4.2 as of December
+// 2026, $0.05 per 100 words, 20% less via the bulk API). Pangram 3 is gone.
+// Each record saves the version that actually ran.
 const MODEL = 'default'
 
 // A scan costing more than this many words needs an explicit --max-words bump,
 // so a site-wide template change can't quietly burn the whole Pangram balance.
-const DEFAULT_MAX_WORDS = 20000
+const DEFAULT_MAX_WORDS = 5000
 
 const [, , command, ...args] = process.argv
 
